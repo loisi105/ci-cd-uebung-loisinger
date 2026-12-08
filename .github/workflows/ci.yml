@@ -112,6 +112,8 @@ jobs:
       needs.build-test.result == 'success' &&
       (needs.sonarcloud.result == 'success' || needs.sonarcloud.result == 'skipped')
     runs-on: ubuntu-latest
+    outputs:
+      short_sha: ${{ steps.vars.outputs.short_sha }}
     steps:
       - uses: actions/checkout@v7
 
@@ -139,3 +141,52 @@ jobs:
           name: docker-image-${{ steps.vars.outputs.short_sha }}
           path: image-${{ steps.vars.outputs.short_sha }}.tar
           if-no-files-found: error
+
+  security-scan:
+    name: Security scan (Trivy, Grype)
+    needs: docker
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: loisi105/ci-cd-uebung:${{ needs.docker.outputs.short_sha }}
+    steps:
+      - name: Download image artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: docker-image-${{ needs.docker.outputs.short_sha }}
+
+      - name: Load image
+        run: docker load --input "image-${{ needs.docker.outputs.short_sha }}.tar"
+
+      # Report only: the gates do not fail the build (see exit-code / fail-build)
+      - name: Trivy image scan (JSON report)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          format: json
+          output: trivy-image-report.json
+          exit-code: "0"
+
+      - name: Grype image scan (JSON report)
+        uses: anchore/scan-action@v7.4.3
+        with:
+          image: ${{ env.IMAGE }}
+          output-format: json
+          output-file: grype-image-report.json
+          severity-cutoff: high
+          fail-build: false
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-image-report
+          path: trivy-image-report.json
+          if-no-files-found: warn
+
+      - name: Upload Grype report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: grype-image-report
+          path: grype-image-report.json
+          if-no-files-found: warn
