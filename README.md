@@ -1,5 +1,7 @@
 # CI/CD Übung – Java Basisprojekt (Ü1 mit Anleitungen)
 
+[![CI](https://github.com/loisi105/ci-cd-uebung-loisinger/actions/workflows/ci.yml/badge.svg)](https://github.com/loisi105/ci-cd-uebung-loisinger/actions/workflows/ci.yml)
+
 Dieses Repository ist der Startpunkt für **Übung 1** und wird in **allen folgenden Übungen** weiterverwendet
 (CI mit GitHub Actions → SonarCloud → Docker → Security-Scan).
 
@@ -310,3 +312,7 @@ mvn -q -DskipTests=false test
 
 ## Ausblick
 - **Übung 2 (4.11.)**: GitHub Actions – Build & Tests automatisiert ausführen; SonarCloud integrieren.
+
+## Übung 1
+- Autor: Rainer Loisinger
+- Besonderheit: Bisherige git erfahrung an der FH und in der Arbeitswelt in teams von bis zu 4 Personen welche parallel im gleichen Repo arbeiten.
